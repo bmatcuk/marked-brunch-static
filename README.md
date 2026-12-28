@@ -44,6 +44,38 @@ exports.config =
       ]
 ```
 
+### Compiling ordinary `.md` files
+
+If you see `TypeError: callback is not a function`, check the nesting of
+`processors`. Putting both processors side by side makes brunch-static call
+marked-brunch-static directly. Only html-brunch-static supplies the extra
+options argument that marked-brunch-static expects before the callback.
+
+For example, this `brunch-config.js` configuration converts
+`app/data/0.0.1/components/design.md` to `public/data/0.0.1/components/design.html`
+with the default Brunch paths:
+
+```js
+module.exports = {
+  plugins: {
+    static: {
+      processors: [
+        require('html-brunch-static')({
+          processors: [
+            require('marked-brunch-static')({
+              fileMatch: 'app/data/**/*.md',
+              fileTransform: filename => filename.replace(/\.md$/, '.html')
+            })
+          ]
+        })
+      ]
+    }
+  }
+};
+```
+
+### Options
+
 Most options passed to marked-brunch-static are passed, verbatim, to [marked](https://github.com/chjj/marked), with the exception of:
 
 * **fileMatch** _(default: `/\.static\.(?:markdown|mdown|mkdn|md|mkd|mdwn|mdtxt|mdtext|text)$/`)_
